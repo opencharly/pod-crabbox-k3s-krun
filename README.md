@@ -68,7 +68,6 @@ must pass `/dev/kvm` to the VMM; the image cannot do that for itself.
   steps that prove the row.
 - `.github/workflows/image.yml` — builds on `pull_request` and publishes at the
   merge tag, so the image tag equals the git tag.
-- `CHANGELOG/` — per-CalVer history.
 
 ## Related
 

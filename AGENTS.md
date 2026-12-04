@@ -74,7 +74,7 @@ Canonical files:
 - Keep the base tag in step: a base-contract, k3s or systemd fix lands in its
   owning repo first, then this repo's `base:` tag advances.
 - The fragment URL carries the `layer-krun` tag; bump it together with any
-  recipe change and cite the layer's CHANGELOG.
+  recipe change and cite the layer's merge commit.
 - Every claim in the plan needs a deterministic `check:`. A kernel that merely
   installs without the ELF and size probes is not proof.
 
@@ -83,7 +83,7 @@ Canonical files:
 - PR-only. Every change lands through a pull request; the org-required
   `charly/pr-validator` validates the diff and body and arms native auto-merge on
   PASS. Direct pushes to `main` are blocked.
-- History lives in `CHANGELOG/` (written by `tag-on-merge` at merge time); the PR
-  body IS the changelog.
+- History is `git log`: one squash commit per PR, whose message is the PR title and
+  body, at its CalVer tag.
 - The authoritative rulebook is the umbrella `AGENTS.md` in
   `opencharly/opencharly`. Do not restate its rules here.
