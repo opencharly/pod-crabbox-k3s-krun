@@ -6,18 +6,12 @@
 # same build: ghcr.io/opencharly/pod-crabbox-k3s-krun:<tag> is the tree
 # tagged <tag>.
 repo: github.com/opencharly/pod-crabbox-k3s-krun
-defaults:
-    platform:
-        - linux/amd64
-    tag: auto
-    registry: ghcr.io/opencharly
-    build:
-        - pac
+default:
+    image_registry: ghcr.io/opencharly
 import: []
 discover:
     - path: candy
       recursive: true
-
 # The krun variant of the k3s image. Everything about the lease contract, the
 # systemd init, the inner containerd/krun stack and k3s is inherited from
 # `pod-crabbox-k3s`; this image adds the custom guest kernel and the metadata
@@ -35,6 +29,10 @@ pod-crabbox-k3s-krun:
             crun/krun boots this guest, and the guest itself runs the inherited
             k3s control plane exactly as the base image does.
         base: ghcr.io/opencharly/pod-crabbox-k3s:2026.309.0459
+        platform:
+            - linux/amd64
+        build:
+            - pac
         # An OCI base does not inherit the parent's distro/build values, so the
         # CachyOS chain is declared here; the base image is itself CachyOS.
         distro:

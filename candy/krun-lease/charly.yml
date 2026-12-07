@@ -40,8 +40,9 @@ krun-lease:
         # The lease SSH port is the base image's own contract. An OCI base does not
         # carry its candy chain's ports across the boundary, so the published number
         # is restated here (one number, taken from the base image's label).
-        port:
-            - 2222
+        provide:
+            endpoint:
+                port-2222: {port: 2222}
         distro:
             arch:
                 package:
@@ -88,10 +89,10 @@ krun-lease:
             - run: build the libkrunfw-crabbox guest kernel (make vmlinux only)
               id: krun-guest-kernel
               context:
-                  - build
+                - build
               run_as: root
               cache:
-                  - /var/cache/charly/krun-kernel
+                - /var/cache/charly/krun-kernel
               # The recipe is opencharly/layer-krun's files/build-kernel.sh, the ONE
               # copy; its defaults are this image's cache, fragment and destination
               # paths, so it needs no environment overrides.
@@ -115,9 +116,9 @@ krun-lease:
             - check: the custom guest kernel is installed at the fixed path
               id: krun-kernel-installed
               file:
-                  file: /krun/vmlinux
-                  exists: true
-                  mode: "0644"
+                file: /krun/vmlinux
+                exists: true
+                mode: "0644"
             - check: the guest kernel is an ELF image (a custom kernel that is not ELF is not a vmlinux)
               id: krun-kernel-elf
               exit_status: 0
@@ -129,13 +130,13 @@ krun-lease:
             - check: /.krun_vm.json names the custom kernel path
               id: krun-vm-json-kernel-path
               file:
-                  file: /.krun_vm.json
-                  contains: '"kernel_path": "/krun/vmlinux"'
+                file: /.krun_vm.json
+                contains: '"kernel_path": "/krun/vmlinux"'
             - check: /.krun_vm.json declares kernel_format 1
               id: krun-vm-json-kernel-format
               file:
-                  file: /.krun_vm.json
-                  contains: '"kernel_format": 1'
+                file: /.krun_vm.json
+                contains: '"kernel_format": 1'
             # ------------------------------------------------------------------
             # The inherited k3s contract, probed at THIS image's boundary.
             # ------------------------------------------------------------------
@@ -147,13 +148,13 @@ krun-lease:
               id: krun-k3s-version
               exit_status: 0
               stdout:
-                  - contains: "k3s version v1."
+                - contains: "k3s version v1."
               command: /usr/local/bin/k3s --version
             - check: the inherited k3s config points at the inner containerd socket
               id: krun-k3s-endpoint
               exit_status: 0
               command: >-
-                  grep -qx 'container-runtime-endpoint: unix:///run/containerd/containerd.sock' /etc/rancher/k3s/config.yaml
+                grep -qx 'container-runtime-endpoint: unix:///run/containerd/containerd.sock' /etc/rancher/k3s/config.yaml
             - check: the inherited k3s unit is enabled at boot
               id: krun-k3s-unit-enabled
               exit_status: 0
@@ -166,11 +167,9 @@ krun-lease:
               id: krun-lease-binaries
               exit_status: 0
               command: >-
-                  test -x /usr/sbin/sshd &&
-                  test -x /usr/local/libexec/crabbox/bootstrap.sh &&
-                  test -x /usr/local/libexec/crabbox/ready
+                test -x /usr/sbin/sshd && test -x /usr/local/libexec/crabbox/bootstrap.sh && test -x /usr/local/libexec/crabbox/ready
             - check: the inherited lease login user is crabbox at uid 1000
               id: krun-lease-user
               exit_status: 0
               command: >-
-                  test "$(getent passwd 1000 | cut -d: -f1)" = crabbox
+                test "$(getent passwd 1000 | cut -d: -f1)" = crabbox
